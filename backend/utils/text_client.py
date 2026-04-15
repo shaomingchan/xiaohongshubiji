@@ -257,13 +257,13 @@ def get_text_chat_client(provider_config: dict):
 
     Args:
         provider_config: 服务商配置字典
-            - type: 'google_gemini' 或 'openai_compatible'
+            - type: 'google_gemini', 'openai_compatible', 或 'anthropic'
             - api_key: API密钥
             - base_url: API基础URL（可选）
             - endpoint_type: 自定义端点路径（可选）
 
     Returns:
-        GenAIClient 或 TextChatClient
+        GenAIClient, TextChatClient, 或 AnthropicClient
     """
     provider_type = provider_config.get('type', 'openai_compatible')
     api_key = provider_config.get('api_key')
@@ -273,5 +273,8 @@ def get_text_chat_client(provider_config: dict):
     if provider_type == 'google_gemini':
         from .genai_client import GenAIClient
         return GenAIClient(api_key=api_key, base_url=base_url)
+    elif provider_type == 'anthropic':
+        from .anthropic_client import AnthropicClient
+        return AnthropicClient(api_key=api_key, base_url=base_url)
     else:
         return TextChatClient(api_key=api_key, base_url=base_url, endpoint_type=endpoint_type)

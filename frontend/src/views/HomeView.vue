@@ -17,6 +17,9 @@
         <p class="page-subtitle">输入你的创意主题，让 AI 帮你生成爆款标题、正文和封面图</p>
       </div>
 
+      <!-- 选题灵感面板 -->
+      <TopicInspiration @selectTopic="handleSelectTopic" />
+
       <!-- 主题输入组合框 -->
       <ComposerInput
         ref="composerRef"
@@ -49,16 +52,18 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { ref, onMounted } from 'vue'
+import { useRouter, useRoute } from 'vue-router'
 import { useGeneratorStore } from '../stores/generator'
 import { generateOutline, createHistory } from '../api'
 
 // 引入组件
 import ShowcaseBackground from '../components/home/ShowcaseBackground.vue'
 import ComposerInput from '../components/home/ComposerInput.vue'
+import TopicInspiration from '../components/home/TopicInspiration.vue'
 
 const router = useRouter()
+const route = useRoute()
 const store = useGeneratorStore()
 
 // 状态
@@ -70,11 +75,26 @@ const composerRef = ref<InstanceType<typeof ComposerInput> | null>(null)
 // 上传的图片文件
 const uploadedImageFiles = ref<File[]>([])
 
+// 从 URL 参数获取选题
+onMounted(() => {
+  const topicFromQuery = route.query.topic as string
+  if (topicFromQuery) {
+    topic.value = topicFromQuery
+  }
+})
+
 /**
  * 处理图片变化
  */
 function handleImagesChange(images: File[]) {
   uploadedImageFiles.value = images
+}
+
+/**
+ * 处理选题选择
+ */
+function handleSelectTopic(selectedTopic: string) {
+  topic.value = selectedTopic
 }
 
 /**

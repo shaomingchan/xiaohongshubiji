@@ -151,7 +151,32 @@ def _validate_config_on_startup(logger):
 
 
 if __name__ == '__main__':
+    import argparse
+    import webbrowser
+    import threading
+    import time
+
+    parser = argparse.ArgumentParser(description='红墨 AI图文生成器')
+    parser.add_argument('--tray', action='store_true', help='启动系统托盘模式（后台运行）')
+    args = parser.parse_args()
+
     app = create_app()
+
+    if args.tray:
+        # 系统托盘模式
+        from backend.tray import SystemTray
+
+        # 延迟打开浏览器
+        def open_browser_delayed():
+            time.sleep(1)
+            webbrowser.open(f"http://localhost:{Config.PORT}")
+
+        threading.Thread(target=open_browser_delayed, daemon=True).start()
+
+        # 启动系统托盘
+        tray = SystemTray(Config.PORT)
+        tray.start_in_thread()
+
     app.run(
         host=Config.HOST,
         port=Config.PORT,

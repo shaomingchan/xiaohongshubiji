@@ -802,3 +802,32 @@ export async function generateContent(
   })
   return response.data
 }
+
+// ==================== 选题助手 API ====================
+
+export interface TopicSuggestion {
+  title: string
+  hook_type: string
+  target_audience: string
+  traffic_potential: string
+  difficulty: string
+  reason: string
+}
+
+export interface TopicResponse {
+  success: boolean
+  topics?: TopicSuggestion[]
+  error?: string
+}
+
+// 生成选题建议
+export async function generateTopics(
+  description: string,
+  style: 'conservative' | 'creative'
+): Promise<TopicResponse> {
+  const response = await axios.post<TopicResponse>(`${API_BASE_URL}/topics/generate`, {
+    description,
+    style
+  })
+  return response.data
+}
